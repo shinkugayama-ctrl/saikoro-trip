@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>サイコロの旅ジェネレーター</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+      text-align: center;
+    }
+    button {
+      font-size: 18px;
+      padding: 10px 20px;
+      margin: 10px;
+    }
+    .dice {
+      font-size: 80px;
+      margin: 10px;
+    }
+    .log {
+      margin-top: 20px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🎲 サイコロの旅ジェネレーター</h1>
+
+<label>
+  合計移動時間（分）：
+  <input type="number" id="totalTimeInput" value="180">
+</label>
+<br>
+<button onclick="start()">旅を始める</button>
+
+<h2 id="status"></h2>
+
+<div>
+  <div id="dice1" class="dice">🎲</div>
+  <div id="dice2" class="dice"></div>
+</div>
+
+<button onclick="rollDice()">サイコロを振る</button>
+
+<div class="log" id="log"></div>
+
+<script>
+let remainingTime = 0;
+let started = false;
+
+function start() {
+  remainingTime = Number(document.getElementById("totalTimeInput").value);
+  started = true;
+  document.getElementById("log").innerHTML = "";
+  document.getElementById("dice2").innerText = "";
+  updateStatus("旅スタート！");
+}
+
+function updateStatus(text) {
+  document.getElementById("status").innerText =
+    `${text}（残り時間：${remainingTime}分）`;
+}
+
+function rollAnimation(callback) {
+  let count = 0;
+  const interval = setInterval(() => {
+    document.getElementById("dice1").innerText =
+      Math.floor(Math.random() * 6) + 1;
+    count++;
+    if (count > 10) {
+      clearInterval(interval);
+      callback();
+    }
+  }, 80);
+}
+
+function rollDice() {
+  if (!started) return;
+
+  document.getElementById("dice2").innerText = "";
+
+  rollAnimation(() => {
+    const dice = Math.floor(Math.random() * 6) + 1;
+    document.getElementById("dice1").innerText = dice;
+
+    let action = "";
+    let cost = 0;
+
+    switch (dice) {
+      case 1:
+        action = "次に来た電車に乗る（30分以内）";
+        cost = 20;
+        break;
+
+      case 2:
+        action = "同一路線で2駅以上先へ進む";
+        cost = 30;
+        break;
+
+      case 3:
+        action = "終点まで行く（1時間以内）";
+        cost = 60;
+        break;
+
+      case 4:
+        const subDice = Math.floor(Math.random() * 6) + 1;
+        document.getElementById("dice2").innerText = subDice;
+        action = `追加サイコロ：${subDice}駅進む`;
+        cost = subDice * 10;
+        break;
+
+      case 5:
+        action = "別路線へ移動（不可なら周辺ミッション）";
+        cost = 20;
+        break;
+
+      case 6:
+        action = "駅周辺ミッション（散策・休憩）";
+        cost = 0;
+        break;
+    }
+
+    if (remainingTime - cost < 0) {
+      updateStatus("時間切れ！ここがゴール！");
+      started = false;
+      return;
+    }
+
+    remainingTime -= cost;
+    document.getElementById("log").innerHTML +=
+      `🎲 出目${dice} → ${action}（-${cost}分）<br>`;
+    updateStatus("行動実行！");
+  });
+}
+</script>
+
+</body>
+</html>
